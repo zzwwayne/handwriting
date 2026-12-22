@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>试卷去手写 · 10 组实测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#142d29;font:15px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main{max-width:1520px;margin:auto;padding:18px 3vw}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:22px;margin:0;letter-spacing:.02em}small,footer,nav{font-size:13px;color:#536964}b{font-weight:600}button,a{color:inherit;font:inherit;cursor:pointer}button{border:1px solid #cdd8d2;background:white;padding:7px 13px;border-radius:8px}button:hover,button[aria-current=true]{background:#145c50;color:white;border-color:#145c50}nav{margin:16px 0 10px}.tabs{display:flex;gap:5px;flex-wrap:wrap}#count{font-variant-numeric:tabular-nums;color:#14705e}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pane{position:relative;height:clamp(370px,62vh,900px);overflow:hidden;background:#dde3df;border-radius:12px;touch-action:none;cursor:zoom-in}.pane img{width:100%;height:100%;object-fit:contain;display:block;user-select:none;pointer-events:none}.pane span{position:absolute;top:12px;left:12px;padding:4px 10px;background:#182825de;color:white;font-size:13px;border-radius:6px}.pane:last-child span{background:#0a6958}article{padding:14px 0;border-bottom:1px solid #ccd6d0}h2{font-size:18px;margin:0}p{margin:5px 0 0}footer{padding:12px 0}a{text-underline-offset:3px}button:focus-visible{outline:3px solid #c58b29}#stats{font-variant-numeric:tabular-nums} @media(max-width:760px){main{padding:12px}.pane{height:38vh;min-height:230px}.pane span{top:4px;left:4px;font-size:11px}.pair{gap:5px}.tabs button{padding:5px 7px}.tabs{gap:3px}h1{font-size:19px}nav{margin-top:10px}}
+</style>
+<main>
+<header><h1>试卷去手写　<small>本地模型实测</small></h1><div class="row"><button id="prev">← 上一张</button><b id="count"></b><button id="next">下一张 →</button></div></header>
+<nav><div class="tabs" id="tabs"></div><div class="row"><span>点击放大，拖动同步查看</span><button id="zoom">放大 2×</button><button id="reset">适应窗口</button></div></nav>
+<div class="pair"><div class="pane"><img id="before" alt="原始试卷"><span>原图</span></div><div class="pane"><img id="after" alt="模型输出"><span>去手写后</span></div></div>
+<article><div class="row"><h2 id="heading"></h2><small id="stats"></small></div><p id="note"></p></article>
+<footer><span>离线对比预览 · Auto 0.65 · 修复面积为蒙版占比，与准确率无关</span><a id="source" target="_blank" rel="noopener">原图来源 ↗</a></footer>
+</main>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+let pos=2,z=1,x=0,y=0,start=null;
+const panes=[...document.querySelectorAll('.pane')];
+function paint(){
+const w=panes[0].clientWidth,h=panes[0].clientHeight,limit=(v,l)=>Math.min(l,Math.max(-l,v));
+x=limit(x,w*(z-1)/2);y=limit(y,h*(z-1)/2);
+for(const p of panes){p.firstElementChild.style.transform='translate('+x+'px,'+y+'px) scale('+z+')';p.style.cursor=z===1?'zoom-in':'grab'}
+el('zoom').textContent=z===1?'放大 2×':z===2?'放大 4×':'还原 1×'
+}
+function reset(){x=y=0;z=1;paint()}
+function show(n){
+pos=(n+10)%10;const d=data[pos];reset();
+el('before').src=d.before;el('after').src=d.after;
+el('heading').textContent=d.id+'　'+d.title;el('note').textContent=d.note;
+el('stats').textContent=d.width+' × '+d.height+'　·　'+d.seconds.toFixed(2)+' 秒　·　修复面积 '+d.area.toFixed(2)+'%';
+el('count').textContent=d.id+' / 10';el('source').href=d.source;
+[...el('tabs').children].forEach((b,i)=>b.setAttribute('aria-current',String(i===pos)))
+}
+data.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d.id;b.title=d.title;b.onclick=()=>show(i);el('tabs').append(b)});
+el('prev').onclick=()=>show(pos-1);el('next').onclick=()=>show(pos+1);
+el('zoom').onclick=()=>{z=z===4?1:z*2;x*=2;y*=2;paint()};el('reset').onclick=reset;
+for(const pane of panes){
+pane.onpointerdown=e=>{pane.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY,x,y]};
+pane.onpointermove=e=>{if(start){x=start[2]+e.clientX-start[0];y=start[3]+e.clientY-start[1];paint()}};
+pane.onpointerup=e=>{if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<5){
+if(z===1){const r=pane.getBoundingClientRect();x=r.width/2-e.clientX+r.left;y=r.height/2-e.clientY+r.top;z=2;paint()}else reset()}start=null};
+pane.onpointercancel=()=>start=null;
+}
+onkeydown=e=>{if(e.key==='ArrowRight')show(pos+1);if(e.key==='ArrowLeft')show(pos-1);if(e.key==='Escape')reset()};
+onresize=paint;show(pos);
+</script></html>
