@@ -1,10 +1,12 @@
 # 图片去手写 · 本地试用版
 
-在当前 Mac 双击 **去手写.command**，选择 JPEG 或 PNG。结果自动打开，文件保存在原图旁，名称加上「_去手写」。如有同名结果，自动增加编号。原图保留。建议先试 [模拟试卷](examples/input.png)，对照 [处理结果](examples/output.png) 和 [修改范围](examples/mask.png)。
+安装下方依赖后，在 Mac 双击 **去手写.command**，选择 JPEG 或 PNG。结果自动打开，文件保存在原图旁，名称加上「_去手写」。如有同名结果，自动增加编号。原图保留。建议先试 [模拟试卷](examples/input.png)，对照 [处理结果](examples/output.png) 和 [修改范围](examples/mask.png)。
+
+[10 张真实试卷的测试结果](demo/results.json) · [本地重建离线对比页面](demo/README.md)
 
 ## 命令行
 
-当前 Mac 的 .venv 已装好。进入本目录运行以下命令。
+进入本目录运行以下命令。
 
 ```sh
 .venv/bin/python erase.py -i examples/input.png -o result.png --mask mask.png

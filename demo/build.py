@@ -54,7 +54,7 @@ print(
     "median",
     statistics.median(d["seconds"] for d in data),
 )
-(root / "results.json").write_text(json.dumps(data, indent=2, ensure_ascii=False))
+
 for item in data:
     for key in ("before", "after"):
         item[key] = (

@@ -8,7 +8,8 @@
     "area": 7.95,
     "source": "https://github.com/xiao-baia/HandWritingRemove/blob/db022d8b0be66a2de2f39d614f8db8b56e935805/images/1.jpg",
     "title": "语文阅读",
-    "note": "黑笔填空明显减少，但诗句、标题和下半页正文出现大范围缺字。"
+    "note": "黑笔填空明显减少，但诗句、标题和下半页正文出现大范围缺字。",
+    "sha256": "a8154dbe80fc689bd8f861c110185dd970165b106ee79d550c806ac031c4f72e"
   },
   {
     "id": "02",
@@ -19,7 +20,8 @@
     "area": 5.56,
     "source": "https://github.com/xiao-baia/HandWritingRemove/blob/db022d8b0be66a2de2f39d614f8db8b56e935805/images/image2_001549.jpg",
     "title": "数学单元测验",
-    "note": "红蓝圈画和右上角分数淡化。页首印刷标题受损，底部仍有黑笔圈画。"
+    "note": "红蓝圈画和右上角分数淡化。页首印刷标题受损，底部仍有黑笔圈画。",
+    "sha256": "ab8cd260741adcb20da53d8ce43e8261f83d5c0d1412e6b67420218a3eba7d7d"
   },
   {
     "id": "03",
@@ -30,7 +32,8 @@
     "area": 6.57,
     "source": "https://github.com/xiao-baia/HandWritingRemove/blob/db022d8b0be66a2de2f39d614f8db8b56e935805/images/image2_001574.jpg",
     "title": "数学脱式计算",
-    "note": "下半页大段黑笔算式被擦掉，部分横线、数字和左侧笔迹仍在。建议放大下半页。"
+    "note": "下半页大段黑笔算式被擦掉，部分横线、数字和左侧笔迹仍在。建议放大下半页。",
+    "sha256": "e897f10dbd425bf351e270fd572e5809b07482496ca0ea9091099a77ebaf6cce"
   },
   {
     "id": "04",
@@ -41,7 +44,8 @@
     "area": 3.92,
     "source": "https://github.com/xiao-baia/HandWritingRemove/blob/db022d8b0be66a2de2f39d614f8db8b56e935805/images/image2_001642.jpg",
     "title": "竖式与应用题",
-    "note": "中部竖式答案减少，红色勾画仍隐约可见，右下角货车插图被误擦。"
+    "note": "中部竖式答案减少，红色勾画仍隐约可见，右下角货车插图被误擦。",
+    "sha256": "ba79e7154b7b8b1295819d5929a977af1542bee50b0beb9b10997c690385e81f"
   },
   {
     "id": "05",
@@ -52,7 +56,8 @@
     "area": 6.1,
     "source": "https://github.com/xiao-baia/HandWritingRemove/blob/db022d8b0be66a2de2f39d614f8db8b56e935805/images/image2_001643.jpg",
     "title": "铅笔应用题",
-    "note": "下半页铅笔作答大幅减少，表格主体保留。商店插图和部分题干受损。"
+    "note": "下半页铅笔作答大幅减少，表格主体保留。商店插图和部分题干受损。",
+    "sha256": "0bd58a6c782eee6b32fa351cb1bb6038b4e210708f905be4361b3391b89398a6"
   },
   {
     "id": "06",
@@ -63,7 +68,8 @@
     "area": 2.18,
     "source": "https://github.com/xiao-baia/HandWritingRemove/blob/db022d8b0be66a2de2f39d614f8db8b56e935805/images/3.jpg",
     "title": "阅读与表格",
-    "note": "印刷正文大体保留，表格中的浅色手写和右侧批改线仍有残留。"
+    "note": "印刷正文大体保留，表格中的浅色手写和右侧批改线仍有残留。",
+    "sha256": "a4ce94d531256f71b7416a49e2cb8611228ae9cbaa76cc22d40853dbf57d9b7f"
   },
   {
     "id": "07",
@@ -74,7 +80,8 @@
     "area": 1.22,
     "source": "https://github.com/xiao-baia/HandWritingRemove/blob/db022d8b0be66a2de2f39d614f8db8b56e935805/images/youdao1.jpg",
     "title": "口算练习",
-    "note": "浅色数字大多保留，左下花形轮廓和蓝色标题反而受损。"
+    "note": "浅色数字大多保留，左下花形轮廓和蓝色标题反而受损。",
+    "sha256": "b75488b0002a58dd0ff99e6fbef63a9b6ba11490bd2b84c5f9f1eed866eb9557"
   },
   {
     "id": "08",
@@ -85,7 +92,8 @@
     "area": 1.49,
     "source": "https://github.com/xiao-baia/HandWritingRemove/blob/db022d8b0be66a2de2f39d614f8db8b56e935805/images/youdao2.jpg",
     "title": "语文填空",
-    "note": "顶部红色批注部分消失，黑笔中文答案大多保留。"
+    "note": "顶部红色批注部分消失，黑笔中文答案大多保留。",
+    "sha256": "0167a24508b89e5859a724ae1d8aa33fb89cd29c6c2836ca6c4c031b19d89205"
   },
   {
     "id": "09",
@@ -96,7 +104,8 @@
     "area": 0.36,
     "source": "https://github.com/xiao-baia/HandWritingRemove/blob/db022d8b0be66a2de2f39d614f8db8b56e935805/images/youdao3.jpg",
     "title": "看拼音写词语",
-    "note": "方格中的黑笔字几乎没有去除，个别笔画缺失，红色长勾仍在。"
+    "note": "方格中的黑笔字几乎没有去除，个别笔画缺失，红色长勾仍在。",
+    "sha256": "ded94a4f98b4f49306d00bab9c7972631bd5d6225cc509a17813fe87afa683de"
   },
   {
     "id": "10",
@@ -107,6 +116,7 @@
     "area": 3.73,
     "source": "https://github.com/xiao-baia/HandWritingRemove/blob/db022d8b0be66a2de2f39d614f8db8b56e935805/images/image2_001644.jpg",
     "title": "单元综合练习",
-    "note": "下方三列竖式笔迹明显减少，页首标题、选择题和部分运算符也被误删。"
+    "note": "下方三列竖式笔迹明显减少，页首标题、选择题和部分运算符也被误删。",
+    "sha256": "747360b3c2c7caff973e3d97c6df35546af12d30f0b6407b7e701a76c39bf710"
   }
 ]
