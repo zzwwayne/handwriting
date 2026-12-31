@@ -1,6 +1,6 @@
 # 手写蒙版 CPU 对照
 
-[本机实验报告](reports/inoob/report.md) 和 [指标表](reports/inoob/summary.csv) 由脚本生成，仓库仅保留汇总结果。下列为首次短训的记录。
+[本机实验报告](../reports/inoob/report.md) 和 [指标表](../reports/inoob/summary.csv) 由脚本生成，仓库仅保留汇总结果。下列为首次短训的记录。
 
 | 网络 | 参数量 | F1 | IoU | 训练耗时 |
 |---|---:|---:|---:|---:|
@@ -22,7 +22,7 @@ python3.12 -m venv .venv-train
 for name in unet enet fastscnn original ours; do
   .venv-train/bin/python bench_cpu.py "$name" --out runs/repeat --epochs 1
 done
-.venv-train/bin/python compare_cpu.py runs/repeat
+.venv-train/bin/python -m training.compare_cpu runs/repeat
 ```
 
 每轮按相同随机顺序在每页抽一个 128×128 图块，最多重采 10 次以找到至少 64 个手写像素。种子 123，批量 2，357 次更新。Adam，U-Net 学习率 0.0001，其余 0.001，正类权重 4 的二元交叉熵加 Dice 损失。未引入印刷伪标签。预测阈值 0.5，人工分割目标以文件灰度大于 127 为准。先在右侧和底部反射补齐至 32 的倍数，再裁回整页。逐图原始计数见 pages.csv。训练峰值指进程常驻内存历史峰值。全页验证 U-Net 的进程峰值约 17.4 GiB，内存紧张时注意分开运行。

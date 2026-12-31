@@ -12,8 +12,8 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-import baselines
-import extra_models
+from training import baselines
+from training import extra_models
 
 
 def pairs(root, split):

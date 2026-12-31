@@ -4,7 +4,7 @@ import torch
 from torch import nn
 from torch.nn import functional as F
 
-import extra_models
+from training import extra_models
 
 
 def conv_pair(a, b):
@@ -212,7 +212,7 @@ class Original(nn.Module):
 
     def __init__(self, refine=False):
         super().__init__()
-        from network import Net
+        from training.network import Net
 
         self.net = Net(refine=refine, attention=refine)
         self.net.a[0] = nn.Conv2d(3, 8, 3, padding=1)

@@ -7,7 +7,7 @@ class CpuExperiment(unittest.TestCase):
     def test_models(self):
         import torch
 
-        from baselines import model
+        from training.baselines import model
         from bench_cpu import objective
 
         torch.set_num_threads(2)
@@ -25,13 +25,13 @@ class CpuExperiment(unittest.TestCase):
     def test_extra_models(self):
         import torch
 
-        import extra_models
-        from baselines import model
+        from training import extra_models
+        from training.baselines import model
         from bench_cpu import objective
-        from prepare_references import ROOT, SOURCES
+        from training.prepare_references import ROOT, SOURCES
 
         if not all((ROOT / f"{key}.py").exists() for key, *_ in SOURCES):
-            self.skipTest("Run prepare_references.py first")
+            self.skipTest("Run python -m training.prepare_references first")
         torch.set_num_threads(2)
         for name in extra_models.NAMES:
             with self.subTest(name=name):

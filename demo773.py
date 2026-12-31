@@ -10,7 +10,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-import baselines
+from training import baselines
 from bench_cpu import inputs
 
 ROOT = Path(__file__).resolve().parent

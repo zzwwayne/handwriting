@@ -7,8 +7,8 @@ from pathlib import Path
 import numpy as np
 import torch
 
-import baselines
-from compare_cpu import NAMES, load_run, summarize
+from training import baselines
+from training.compare_cpu import NAMES, load_run, summarize
 
 
 def weights(path):

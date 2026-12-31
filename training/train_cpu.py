@@ -11,7 +11,7 @@ import cv2
 import numpy as np
 import torch
 
-from network import Net, objective
+from training.network import Net, objective
 
 
 def warm_start(net, path):
@@ -66,11 +66,11 @@ def main():
     if a.out.exists():
         p.error("请使用新的输出目录，避免覆盖已有实验")
     if a.data:
-        from ensexam import PatchSampler, split_pairs
+        from training.ensexam import PatchSampler, split_pairs
         pairs = split_pairs(a.data, "train", a.groups)
         get_batch = PatchSampler(pairs, a.seed)
     else:
-        from train import sample
+        from training.train import sample
         def get_batch(n):
             return np.stack([sample() for _ in range(n)])
 

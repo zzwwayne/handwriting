@@ -7,9 +7,9 @@ from pathlib import Path
 import numpy as np
 import torch
 
-import baselines
-from compare_cpu import NAMES, load_run
-from compare_epochs import equal, weights
+from training import baselines
+from training.compare_cpu import NAMES, load_run
+from training.compare_epochs import equal, weights
 
 EXTRA = {
     "egeunet": "EGE-UNet",
@@ -133,7 +133,7 @@ def combine(base, extra):
             "",
             "训练采用 Adam，U-Net 学习率为 0.0001，其余为 0.001。统一使用正类权重为 4 的二元交叉熵和 Dice 损失。各进程用 4 个 CPU 线程，部分运行时间重叠。训练峰值为进程当时的历史峰值常驻内存，验证计时不含读盘。",
             "",
-            "前五个模型沿用上一批结果。新增模型的实现与复现方法见[实验说明](../../EXTRA_BASELINES.md)。",
+            "前五个模型沿用上一批结果。新增模型的实现与复现方法见[实验说明](../../docs/EXTRA_BASELINES.md)。",
         ]
     )
     (extra / "report.md").write_text("\n".join(lines) + "\n")

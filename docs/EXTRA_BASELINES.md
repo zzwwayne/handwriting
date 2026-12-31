@@ -1,6 +1,6 @@
 # CPU 手写分割扩展实验
 
-[九模型对照报告](reports/extra10/report.md) 和 [逐轮平均训练损失](reports/extra10/epoch_loss.csv) 由 compare_extended.py 生成。上轮五个模型的原始记录保留在 runs/inoob10，新增四个模型单独保存在 runs/extra10。仓库附带演示权重与汇总结果，不含数据集和下载的参考代码。
+[九模型对照报告](../reports/extra10/report.md) 和 [逐轮平均训练损失](../reports/extra10/epoch_loss.csv) 由 compare_extended.py 生成。上轮五个模型的原始记录保留在 runs/inoob10，新增四个模型单独保存在 runs/extra10。仓库附带演示权重与汇总结果，不含数据集和下载的参考代码。
 
 ## 网络与适配
 
@@ -20,12 +20,16 @@ MALUNet 与 EGE-UNet 的初始化调用 PyTorch 内置 trunc_normal_，移除未
 使用与[首批实验](CPU_BASELINES.md)相同的训练环境和 Inoob 目录。首次准备网络源码需要访问 GitHub，训练与验证不联网。重跑时指定新输出路径以免覆盖。以下为顺序运行示例，本机记录使用两个并行进程，各 4 个线程。
 
 ```sh
-.venv-train/bin/python prepare_references.py
+.venv-train/bin/python -m training.prepare_references
 .venv-train/bin/python -m unittest -q
+# 如果已有五个模型的十轮结果，可跳过第一个循环。
+for name in unet enet fastscnn original ours; do
+  .venv-train/bin/python bench_cpu.py "$name" --epochs 10 --out runs/inoob10
+done
 for name in egeunet malunet espnet lednet; do
   .venv-train/bin/python bench_cpu.py "$name" --epochs 10 --out runs/extra-repeat
 done
-.venv-train/bin/python compare_extended.py --base runs/inoob10 --extra runs/extra-repeat
+.venv-train/bin/python -m training.compare_extended --base runs/inoob10 --extra runs/extra-repeat
 ```
 
 每个网络的 model.pt 是末轮权重，需用 baselines.model 创建同名结构加载。它们不兼容原项目直接调用的双通道 ONNX。汇总时检查 10 个权重文件、3,570 步损失，以及末轮权重可加载性。各实验要求相同的验证图标识和手写像素计数，不按分数筛选模型。

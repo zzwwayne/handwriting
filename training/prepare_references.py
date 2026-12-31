@@ -30,7 +30,7 @@ SOURCES = [
         "493be223cd48b0f9d2ac6daeb099db307e8ad470",
     ],
 ]
-ROOT = Path(__file__).parent / "data" / "references"
+ROOT = Path(__file__).resolve().parents[1] / "data" / "references"
 
 
 def prepare():

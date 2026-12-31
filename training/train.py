@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 import torch
 from PIL import Image, ImageDraw, ImageFont
-from network import Net, objective
+from training.network import Net, objective
 
 r.seed(123)
 np.random.seed(123)
