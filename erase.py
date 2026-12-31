@@ -11,15 +11,24 @@ from PIL import Image, ImageOps
 MODEL = Path(__file__).resolve().parent / "models" / "eraser.onnx"
 
 
-def predict(gray):
+def load_session(model=MODEL):
     import onnxruntime as ort
 
     cfg = ort.SessionOptions()
     cfg.intra_op_num_threads = 4
-    session = ort.InferenceSession(str(MODEL), cfg, providers=["CPUExecutionProvider"])
+    return ort.InferenceSession(str(model), cfg, providers=["CPUExecutionProvider"])
+
+
+def ink_map(gray):
     # Estimate local paper brightness before classifying ink.
     bg = cv2.morphologyEx(gray, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
-    ink = cv2.subtract(bg, gray).astype(np.float32) / 255
+    return cv2.subtract(bg, gray)
+
+
+def predict(gray, session=None):
+    if session is None:
+        session = load_session()
+    ink = ink_map(gray).astype(np.float32) / 255
     h, w = ink.shape
     step, pad = 320, 32
     padded = np.pad(
@@ -37,18 +46,20 @@ def predict(gray):
     return 1 / (1 + np.exp(-np.clip(scores, -40, 40)))
 
 
-def classify_strokes(gray, threshold):
+def classify_strokes(gray, threshold, session=None):
     # Vote over whole strokes so the repair does not leave half a character.
-    bg = cv2.morphologyEx(gray, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
-    ink = (cv2.subtract(bg, gray) > 42).astype("uint8")
+    ink = (ink_map(gray) > 42).astype("uint8")
     count, ids, stats, _ = cv2.connectedComponentsWithStats(ink)
     if count == 1:
         return ink
     area = stats[:, cv2.CC_STAT_AREA]
     widths, heights = stats[:, 2], stats[:, 3]
 
+    if session is None:
+        session = load_session()
+
     def votes(image):
-        hand, printed = predict(image)
+        hand, printed = predict(image, session)
         score = (hand + 1 - printed) * 0.5
         if image.shape != gray.shape:
             score = cv2.resize(score, gray.shape[::-1])
@@ -70,7 +81,7 @@ def classify_strokes(gray, threshold):
     return expanded
 
 
-def erase(rgb, mode="auto", threshold=0.65, protect=None):
+def erase(rgb, mode="auto", threshold=0.65, protect=None, *, session=None):
     h, w = rgb.shape[:2]
     gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
     red, green, blue = cv2.split(rgb)
@@ -86,7 +97,7 @@ def erase(rgb, mode="auto", threshold=0.65, protect=None):
             (max(1, round(w * scale)), max(1, round(h * scale))),
             interpolation=cv2.INTER_AREA,
         )
-        expanded = classify_strokes(small, threshold)
+        expanded = classify_strokes(small, threshold, session)
         mask |= cv2.resize(expanded, (w, h), interpolation=cv2.INTER_NEAREST)
         # Protect long printed rules, including those under coloured marks.
         dark = cv2.inRange(gray, 0, 135)
@@ -128,13 +139,14 @@ def main():
     parser.add_argument(
         "--threshold", type=float, default=0.65, help="手写阈值，越高越保守"
     )
+    parser.add_argument("--model", type=Path, default=MODEL, help="指定本地 ONNX 模型")
     parser.add_argument("--mask", type=Path, help="输出实际擦除范围 PNG")
     parser.add_argument(
         "--protect", type=Path, help="输入同尺寸灰度蒙版，非黑色区域禁止修改"
     )
     a = parser.parse_args()
     outputs = [a.output] + ([a.mask] if a.mask else [])
-    inputs = [a.input] + ([a.protect] if a.protect else [])
+    inputs = [a.input, a.model] + ([a.protect] if a.protect else [])
     if not 0 < a.threshold < 1:
         parser.error("阈值应在 0 和 1 之间")
     for i, out in enumerate(outputs):
@@ -149,7 +161,13 @@ def main():
     try:
         img = read_image(a.input, "RGB")
         protect = read_image(a.protect, "L") if a.protect else None
-        result, mask = erase(img, a.mode, a.threshold, protect)
+        session = None
+        if a.mode == "auto":
+            try:
+                session = load_session(a.model)
+            except Exception as err:
+                parser.error(f"无法加载 ONNX 模型 {a.model}: {err}")
+        result, mask = erase(img, a.mode, a.threshold, protect, session=session)
         for out, arr in zip(outputs, (result, mask)):
             out.parent.mkdir(exist_ok=True, parents=True)
             Image.fromarray(arr).save(out)

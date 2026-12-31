@@ -8,3 +8,11 @@ __pycache__/
 # Local third-party photos and offline page embedding them
 /demo/[0-9][0-9]/
 /demo/index.html
+
+# Local CPU training, private datasets and experiment outputs
+.venv-train/
+data/
+runs/
+
+# Trained RGB checkpoint used by the local web demo
+!models/inksep-10.pt

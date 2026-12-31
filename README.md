@@ -1,4 +1,37 @@
-# 图片去手写 · 本地试用版
+# InkSep · 文档手写去除
+
+[项目仓库](https://github.com/zzwwayne/handwriting) · [九模型实验报告](reports/extra10/report.md) · [训练耗时与验证指标](reports/extra10/summary.csv) · [阈值实验](reports/thresholds.csv)
+
+## 本地网页演示
+
+使用 Python 3.12，在仓库根目录执行以下命令。网页使用随仓库提供的 [InkSep 第 10 轮权重](models/inksep-10.pt)，无需重训。
+
+```sh
+python3.12 -m venv .venv-train
+.venv-train/bin/python -m pip install -r requirements-train.txt
+.venv-train/bin/python inksep_web.py
+```
+
+macOS 完成安装后也可以双击 `启动InkSep.command`。浏览器打开 [本地页面](http://127.0.0.1:8773/)，选择图片，点击「开始去手写」。可以拖动分界线、检查预测掩膜和下载修复结果。服务仅监听本机，按 Ctrl+C 停止。上传支持 JPG 或 PNG，最大 12 MB、400 万像素。
+
+网页默认使用内置模拟文档。如果要复现 773 号样本，请从 [Inoob 数据集](https://huggingface.co/datasets/Inoob/HandwritingSegmentationDataset) 获取 val.zip，解压到 `data/Inoob/val/`，确保以下两个文件存在后重启服务。
+
+- `im/dehw_train_00773.jpg`
+- `gt/dehw_train_00773.png`
+
+运行 `.venv-train/bin/python demo773.py --no-open` 可生成该样本的掩膜、修复图和对比图，保存在 `runs/inksep-materials/demo/773/`。模型逐像素预测手写概率，OpenCV Telea 修复选中区域。标注仅用于计算分割指标。阈值 0.50 时，773 号单页 F1 为 93.68%，全部 100 张验证图汇总 F1 为 69.85%。这两个数衡量定位效果，修复后仍需核对原文。
+
+## CPU 训练与评测
+
+按 [数据与环境说明](CPU_BASELINES.md) 准备训练集和验证集。运行以下命令复现网页模型训练。完整对比见 [扩展实验说明](EXTRA_BASELINES.md)。
+
+```sh
+.venv-train/bin/python bench_cpu.py original --epochs 10 --out runs/inoob10
+```
+
+训练结果写入 `runs/inoob10/original/`，不会覆盖网页权重。若目录已有实验记录，请更换输出路径。
+
+## ONNX 离线工具
 
 安装下方依赖后，在 Mac 双击 **去手写.command**，选择 JPEG 或 PNG。结果自动打开，文件保存在原图旁，名称加上「_去手写」。如有同名结果，自动增加编号。原图保留。建议先试 [模拟试卷](examples/input.png)，对照 [处理结果](examples/output.png) 和 [修改范围](examples/mask.png)。
 
@@ -25,7 +58,7 @@
 
 ## 适用范围
 
-模型仅用合成数据训练。适合先试白底、正向、清晰的练习纸。自动模式通过双尺度小型 U-Net、连通笔画筛选、颜色规则和 OpenCV 局部修复生成图片。红蓝色印刷字、印章也可能被清除。大号标题、插图、倾斜页面可能误擦，浅铅笔、压住印刷字的笔迹和密集答案可能残留。请对照原件核对数字与公式，没有真实试卷准确率结论。
+此处的 ONNX 模型仅用合成数据训练。适合先试白底、正向、清晰的练习纸。自动模式通过双尺度小型 U-Net、连通笔画筛选、颜色规则和 OpenCV 局部修复生成图片。红蓝色印刷字、印章也可能被清除。大号标题、插图、倾斜页面可能误擦，浅铅笔、压住印刷字的笔迹和密集答案可能残留。请对照原件核对数字与公式，没有真实试卷准确率结论。
 
 ## 环境与验证
 

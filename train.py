@@ -7,16 +7,14 @@ import cv2
 import numpy as np
 import torch
 from PIL import Image, ImageDraw, ImageFont
-from torch import nn
-from torch.nn import functional as F
+from network import Net, objective
 
 r.seed(123)
 np.random.seed(123)
 torch.manual_seed(123)
 cv2.setNumThreads(1)
 torch.set_num_threads(4)
-device = "mps" if torch.backends.mps.is_available() else "cpu"
-print(device, flush=True)
+device = "cpu"
 base = Path("/System/Library/Fonts")
 fonts = [
     "STHeiti Light.ttc",
@@ -106,41 +104,6 @@ def sample():
     return np.stack([ink, h * (1 - p), p])
 
 
-def block(a, b):
-    return nn.Sequential(
-        nn.Conv2d(a, b, 3, padding=1),
-        nn.BatchNorm2d(b),
-        nn.ReLU(),
-        nn.Conv2d(b, b, 3, padding=1),
-        nn.BatchNorm2d(b),
-        nn.ReLU(),
-    )
-
-
-class Net(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.a, self.b, self.c, self.d = (
-            block(1, 8),
-            block(8, 16),
-            block(16, 24),
-            block(24, 32),
-        )
-        self.e, self.f, self.g = block(56, 24), block(40, 16), block(24, 8)
-        self.out = nn.Conv2d(8, 2, 1)
-
-    def forward(self, x):
-        a = self.a(x)
-        b = self.b(F.max_pool2d(a, 2))
-        c = self.c(F.max_pool2d(b, 2))
-        d = self.d(F.max_pool2d(c, 2))
-
-        def merge(x, y):
-            return torch.cat([F.interpolate(x, scale_factor=2), y], 1)
-
-        return self.out(self.g(merge(self.f(merge(self.e(merge(d, c)), b)), a)))
-
-
 def train():
     net = Net().to(device)
     opt = torch.optim.Adam(net.parameters(), lr=0.003)
@@ -149,15 +112,7 @@ def train():
         opt.zero_grad()
         y = net(batch[:, :1])
         target = batch[:, 1:]
-        loss = (
-            F.binary_cross_entropy_with_logits(y, target)
-            + 1
-            - (
-                2
-                * (y.sigmoid() * target).sum((0, 2, 3))
-                / (y.sigmoid() + target).sum((0, 2, 3)).clamp_min(1)
-            ).mean()
-        )
+        loss = objective(y, target)
         loss.backward()
         opt.step()
         if i % 50 == 0:
